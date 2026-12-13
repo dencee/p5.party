@@ -164,6 +164,13 @@ export function disconnect(caller = "disconnect()"): void {
   room.disconnect();
 }
 
+export function setUpdateInterval(
+  intervalMs: number,
+  caller = "setUpdateInterval()"
+): void {
+  Record.setUpdateInterval(intervalMs, caller);
+}
+
 /// loadShared
 
 // Starts loading a shared object. Returns the shared object right away (it

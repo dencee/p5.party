@@ -41,9 +41,13 @@ describe("p5.js compatibility", () => {
     }
 
     jest.doMock("../src/Room", () => ({ Room: MockRoom }));
-    jest.doMock("../src/Record", () => ({
-      Record: { recordForShared: jest.fn() },
-    }));
+    const recordModule = {
+      Record: {
+        recordForShared: jest.fn(),
+        setUpdateInterval: jest.fn(),
+      },
+    };
+    jest.doMock("../src/Record", () => recordModule);
     jest.doMock("../src/info", () => ({
       createInfo: jest.fn(),
       destroyInfo: jest.fn(),
@@ -68,7 +72,7 @@ describe("p5.js compatibility", () => {
       require("../src/p5.party");
     });
 
-    return { p5Constructor, state };
+    return { p5Constructor, state, recordModule };
   }
 
   afterEach(() => {
@@ -161,6 +165,23 @@ describe("p5.js compatibility", () => {
       state.rooms[0].myGuestRecord.shared
     );
     expect(p5party.isHost()).toBe(true);
+  });
+
+  it("exposes the shared update interval in both APIs", () => {
+    const { p5Constructor, recordModule } = loadP5Party(true);
+    const instance = Object.create(p5Constructor.prototype);
+
+    instance.partySetUpdateInterval(25);
+    expect(recordModule.Record.setUpdateInterval).toHaveBeenCalledWith(
+      25,
+      "partySetUpdateInterval()"
+    );
+
+    (window as any).p5party.setUpdateInterval(0);
+    expect(recordModule.Record.setUpdateInterval).toHaveBeenLastCalledWith(
+      0,
+      "p5party.setUpdateInterval()"
+    );
   });
 
   it("rejects p5party loads before connecting", async () => {

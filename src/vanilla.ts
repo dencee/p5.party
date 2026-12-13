@@ -21,6 +21,10 @@ export const p5party: P5PartyAPI = {
     party.disconnect("p5party.disconnect()");
   },
 
+  setUpdateInterval(intervalMs) {
+    party.setUpdateInterval(intervalMs, "p5party.setUpdateInterval()");
+  },
+
   loadShared<T extends object = JSONObject>(name: string, initObject?: T) {
     const caller = "p5party.loadShared()";
     const load = party.startLoadShared(name, initObject, caller);

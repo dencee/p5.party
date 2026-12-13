@@ -123,6 +123,10 @@ function init(p5Constructor: any, fn: any) {
       party.disconnect("partyDisconnect()");
     },
 
+    partySetUpdateInterval(intervalMs: number) {
+      party.setUpdateInterval(intervalMs, "partySetUpdateInterval()");
+    },
+
     /// partyLoadShared (preload)
 
     partyLoadShared<T extends object = JSONObject>(

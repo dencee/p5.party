@@ -50,6 +50,14 @@ export interface P5PartyAPI {
   disconnect(): void;
 
   /**
+   * Sets the shared-record update interval in milliseconds. Defaults to 50.
+   * Updates are coalesced by property path; 0 sends them immediately. Requires
+   * an integer from 0 to 2147483647. Set this before connecting to configure
+   * all shared records. Events are not affected.
+   */
+  setUpdateInterval(intervalMs: number): void;
+
+  /**
    * Loads (or creates) the shared object with the given name.
    * @param name the name of the shared object on the server
    * @param initObject starting values, used only if the room is empty
@@ -192,6 +200,14 @@ export interface P5PartyFunctions {
   partyDisconnect(): void;
 
   /**
+   * Sets the shared-record update interval in milliseconds. Defaults to 50.
+   * Updates are coalesced by property path; 0 sends them immediately. Requires
+   * an integer from 0 to 2147483647. Set this before connecting to configure
+   * all shared records. Events are not affected.
+   */
+  partySetUpdateInterval(intervalMs: number): void;
+
+  /**
    * Loads (or creates) the shared object with the given name. In p5.js 1,
    * call it in `preload()`; in p5.js 2, `await` it.
    * @param initObject starting values, used only if the room is empty
@@ -271,6 +287,7 @@ declare global {
 
   var partyConnect: P5PartyFunctions["partyConnect"];
   var partyDisconnect: P5PartyFunctions["partyDisconnect"];
+  var partySetUpdateInterval: P5PartyFunctions["partySetUpdateInterval"];
   var partyLoadShared: P5PartyFunctions["partyLoadShared"];
   var partyLoadMyShared: P5PartyFunctions["partyLoadMyShared"];
   var partyLoadGuestShareds: P5PartyFunctions["partyLoadGuestShareds"];

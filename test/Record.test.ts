@@ -340,10 +340,12 @@ describe("Record — Shared Object", () => {
     expect(shared1.array).toBeUndefined();
     expect(shared1.color).toBeUndefined();
     expect(shared1.vector).toBeUndefined();
-    expect(shared1.infinity).toBeNull();
-    expect(shared1.nan).toBeNull();
+    expect(shared1.infinity).toBe(Infinity);
+    expect(shared1.nan).toBe(NaN);
 
     await millis(DELAY);
+    expect(shared1.infinity).toBeNull();
+    expect(shared1.nan).toBeNull();
     expect(shared2.function).toBeUndefined();
     expect(shared2.symbol).toBeUndefined();
     expect(shared2.bigint).toBeUndefined();
@@ -416,6 +418,56 @@ describe("Record — setShared()", () => {
 
     expect(warnSpy).toHaveBeenCalledTimes(2);
     warnSpy.mockClear();
+  });
+});
+
+describe("Record — update interval", () => {
+  beforeAll(deleteTestRecord);
+  afterAll(deleteTestRecord);
+  afterEach(() => Record.setUpdateInterval(50));
+
+  it("coalesces writes by path and updates local state immediately", async () => {
+    const r1 = new Record(ds1, "test");
+    await r1.load({});
+    const setSpy = jest.spyOn(r1, "_set");
+
+    r1.shared.score = 1;
+    r1.shared.score = 2;
+    r1.shared.score = 3;
+
+    expect(r1.shared.score).toBe(3);
+    expect(setSpy).not.toHaveBeenCalled();
+
+    await millis(100);
+
+    expect(setSpy).toHaveBeenCalledTimes(1);
+    expect(setSpy).toHaveBeenCalledWith("score", 3);
+    setSpy.mockRestore();
+  });
+
+  it("coalesces whole-record replacements and keeps the last replacement", async () => {
+    const r1 = new Record(ds1, "test");
+    const r2 = new Record(ds2, "test");
+    await Promise.all([r1.load({}), r2.load()]);
+
+    r1.setData({ score: 1 });
+    r1.setData({ score: 2 });
+    await millis(DELAY);
+
+    expect(r2.shared).toStrictEqual({ score: 2 });
+  });
+
+  it("sends immediately when the interval is zero", async () => {
+    const r1 = new Record(ds1, "test");
+    await r1.load({});
+    const setSpy = jest.spyOn(r1, "_set");
+    Record.setUpdateInterval(0);
+
+    r1.shared.score = 1;
+
+    expect(setSpy).toHaveBeenCalledTimes(1);
+    expect(setSpy).toHaveBeenCalledWith("score", 1);
+    setSpy.mockRestore();
   });
 });
 

@@ -81,6 +81,7 @@ shared.x = 100; // synced to everyone in the room
 
 - **Use a unique app name** (e.g. `"yourname_pong"`). Everyone on a server who uses the same app name shares data, including on the public demo server `wss://demoserver.p5party.org`.
 - **Shared objects hold JSON data only**: numbers, strings, booleans, `null`, arrays, and plain objects. Not functions, class instances, or p5 objects (store `color.toString()` or `{ x, y }` instead).
+- **Shared writes are coalesced** by property path every 50 ms by default. Call `partySetUpdateInterval(0)` or `p5party.setUpdateInterval(0)` before connecting to send writes immediately. Events are not affected.
 - **Don't reassign a shared object** (`shared = { x: 1 }` breaks syncing). Set properties (`shared.x = 1`) or use `setShared()` / `partySetShared()` to replace everything.
 - **Starting values only apply if the room is empty.** Otherwise you get the existing data.
 - **Telling guests apart:** there are no built-in guest ids. Your own object is in the guest list (`guest === me`); to label others, store something in your myShared, e.g. `loadMyShared({ name, hue })`.
@@ -125,6 +126,17 @@ p5party.disconnect(): void
 ```
 
 Disconnects from the server. Shared objects stop syncing.
+
+### p5party.setUpdateInterval()
+
+```ts
+p5party.setUpdateInterval(intervalMs: number): void
+```
+
+Sets the shared-record update interval in milliseconds. Defaults to 50.
+Updates are coalesced by property path; 0 sends them immediately. Requires
+an integer from 0 to 2147483647. Set this before connecting to configure
+all shared records. Events are not affected.
 
 ### p5party.loadShared()
 
@@ -286,6 +298,17 @@ partyDisconnect(): void
 ```
 
 Disconnects from the server. Shared objects stop syncing.
+
+### partySetUpdateInterval()
+
+```ts
+partySetUpdateInterval(intervalMs: number): void
+```
+
+Sets the shared-record update interval in milliseconds. Defaults to 50.
+Updates are coalesced by property path; 0 sends them immediately. Requires
+an integer from 0 to 2147483647. Set this before connecting to configure
+all shared records. Events are not affected.
 
 ### partyLoadShared()
 
